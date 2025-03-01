@@ -1,0 +1,212 @@
+const User = require("../models/user.model");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const nodemailer = require("nodemailer");
+
+const JWT_SECRET_KEY = process.env.JWT_SECRET;
+const AWS_BUCKET_BASE_URL = process.env.AWS_BUCKET_BASE_URL;
+
+
+
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await User.getAllUsers();
+    // If user is an array, remove password from each user object
+    if (Array.isArray(users.users)) {
+      users.users = users.users.map(({ password, ...rest }) => rest);
+    } else {
+      delete users.password;
+    }
+
+    res.status(200).json({ status: true, message: "User list found successfully", data:users });
+  } catch (err) {
+    res.status(500).json({ status: false, message: err.message });
+  }
+};
+
+
+exports.getUserById = async (req, res) => {
+  try {
+    const user = await User.getUserById(req.params.user_id_PK);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+
+    res
+      .status(200)
+      .json({ status: true, message: "User Information Found", data: user });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.createEmployee = async (req, res) => {
+  try {
+    const requiredFields = [
+      "first_name",
+      "last_name",
+      "password",
+      "email",
+      "role"
+    ];
+
+    for (const field of requiredFields) {
+      if (!req.body[field]) {
+        return res
+          .status(400)
+          .json({ status: false, message: `${field} is required` });
+      }
+    }
+
+    const existingUser = await User.findUserByEmail(req.body.email);
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ status: false, message: "Email already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(req.body.password, 10);
+    req.body.password = hashedPassword;
+
+    const userId = await User.createEmployee(req.body);
+
+    const token = jwt.sign(
+      { id: userId, email: req.body.email },
+      JWT_SECRET_KEY,
+      { expiresIn: "1h" }
+    );
+    console.log("token", token);
+
+    res
+      .status(201)
+      .json({
+        status: true,
+        message: "User registered successfully",
+        id: userId,
+        token,
+      });
+  } catch (err) {
+    res.status(500).json({ status: false, message: err.message });
+  }
+};
+
+
+
+
+exports.login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Email and password are required" });
+    }
+
+    // Fetch user by email
+    const user = await User.getUserByEmail(email);
+
+    if (!user) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
+    }
+
+    if (!user.password) {
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message: "User password is missing in database",
+        });
+    }
+
+    // Compare provided password with stored hashed password
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
+    }
+
+    // Set default permissions based on role
+    let permissions = [];
+    if (user.role === 1) {
+      permissions = [];
+    } else if (user.role === 3) {
+      permissions = [];
+    } else if (user.role === 2) {
+      permissions = await User.getUserPermissions(user.user_id_PK);
+    }
+
+    // Generate JWT Token
+    const token = jwt.sign(
+      { userId: user.id, role: user.role, permission: permissions },
+      JWT_SECRET_KEY,
+      { expiresIn: "1h" }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        userId: user.user_id_PK,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        token: token,
+      },
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+};
+
+
+exports.updateUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+       mobile_number, country_code,
+      email,first_name, last_name, 
+    } = req.body;
+
+    if (email) {
+      return res.status(400).json({ error: "You are not allowed to update email" });
+    }
+
+    const findUser = await User.getUserByUserId(id);
+    if (!findUser) {
+      return res.status(400).json({ status: false, message: "User not found" });
+    }
+
+    const updatedUserData = {
+      mobile_number: mobile_number || findUser.mobile_number,
+      country_code: country_code || findUser.country_code,
+      first_name: first_name || findUser.first_name,
+      last_name: last_name || findUser.last_name,
+     
+    };
+
+    const updatedUser = await User.updateUserData(
+      id, 
+      updatedUserData.mobile_number, 
+      updatedUserData.country_code, 
+      updatedUserData.first_name, 
+      updatedUserData.last_name
+    );
+    
+    return res.json({ status: true, message: "User updated successfully", data: updatedUser });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+
+
+
+
+
+
+
