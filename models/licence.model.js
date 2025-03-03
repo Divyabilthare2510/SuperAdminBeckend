@@ -4,20 +4,59 @@ const db = require('../config/database');
 class Licence {
     // Get all devices
     static async getAllDevices() {
-      const [rows] = await db.query('SELECT * FROM tbl_licence');
+      const [rows] = await db.query('SELECT * FROM tbl_licence_details');
       return rows;
     }
 
+static async getPlanList(){
+const[rows]=await db.query('SELECT * FROM tbl_plan');
+return rows;
 
+}
+static async getPlanByName(plan_name) {
+  const [rows] = await db.query(`SELECT * FROM tbl_plan WHERE plan_name = ? LIMIT 1`, [plan_name]);
+  return rows.length > 0 ? rows[0] : null; // Return existing plan or null if not found
+}
 
-      // Create a new device
-  static async createLicence({ total_licence_count, expiry_date, organization_id_FK}) {
+  // Create a new device
+  static async createPlan({ plan_name,licence_count, sub_total_price, tax }) {
+   
     const [result] = await db.query(
-      `INSERT INTO tbl_licence (total_licence_count, expiry_date, organization_id_FK) VALUES (?, ?, ?)`,
-      [total_licence_count, expiry_date, organization_id_FK]
+      `INSERT INTO tbl_plan (plan_name, licence_count, sub_total_price, tax) VALUES (?, ?, ?, ?)`,
+      [plan_name, licence_count, sub_total_price, tax]
     );
-    return result.insertId;
+    return result.affectedRows;
   }
 
+    static async checkPlan(plan_id_FK) {
+      const [result] = await db.query(
+          `SELECT licence_count FROM tbl_plan WHERE plan_id_PK = ?`,
+          [plan_id_FK]
+      );
+      return result; // Ensure this is an array
+  }
+  
+
+  static async checkLicenceAvailable(plan_id_FK) {
+    const [result] = await db.query(
+        `SELECT COUNT(*) AS active_count FROM tbl_licence_details WHERE plan_id_FK = ? AND is_active = 1`,
+        [plan_id_FK]
+    );
+    return result.length ? result[0] : { active_count: 0 };
+}
+
+    static async acquireLicence({ organization_id_FK, plan_id_FK, expiry_date, asigned_to, licence_key, activate_date }) {
+      try {
+        const [result] = await db.query(
+          `INSERT INTO tbl_licence_details (organization_id_FK, plan_id_FK, expiry_date, asigned_to, licence_key, activate_date, is_active) 
+           VALUES (?, ?, ?, ?, ?, ?, 1)`,
+          [organization_id_FK, plan_id_FK, expiry_date, asigned_to, licence_key, activate_date]
+        );
+        return result;
+      } catch (error) {
+        console.error("Database error:", error);
+        throw new Error("Failed to acquire licence");
+      }
+    }
 }
 module.exports = Licence
