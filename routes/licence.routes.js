@@ -13,7 +13,7 @@ router.post("/",  licenceController.acquireLicence); //view,no_access,manage
 //plan APi
 router.get("/plan-list",licenceController.getPlanList)
 router.post("/plan",licenceController.createPlan)
-
+router.post("/issue-plan",licenceController.issuePlan)
 
 
 module.exports = router;

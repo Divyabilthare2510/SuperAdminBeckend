@@ -20,17 +20,16 @@ try{
 exports.createPlan = async (req, res) => {
   try {
     // Required fields validation
-    const requiredFields = ["plan_name", "licence_count", "sub_total_price", "tax"];
+    const requiredFields = ["plan_name", "licence_count", "sub_total_price", "tax","plan_validity"];
     for (const field of requiredFields) {
       if (!req.body[field]) {
         return res.status(400).json({ status: false, message: `${field} is required` });
       }
     }
-
     // Check if plan_name already exists in tbl_plan
     const existingPlan = await Licence.getPlanByName(req.body.plan_name);
     if (existingPlan) {
-      return res.status(400).json({ status: false, message: "Plan name already exists" });
+      return res.status(409).json({ status: false, message: "Plan name already exists" });
     }
     // Move database operation outside the loop
     const plan = await Licence.createPlan(req.body);
@@ -45,9 +44,19 @@ exports.createPlan = async (req, res) => {
       return res.status(500).json({ status: false, message: err.message });
   }
 };
-
-
-
+exports.issuePlan=async(req,res)=>{
+  const requireFields=["organization_id","plan_id","sub_total","tax"];
+  for(const field of requireFields){
+    if(!req.body[field]){
+      return res.status(400).json({status:false,message:`${field} is required`})
+    }
+    const plan=await Licence.issuePlan(req.body);
+    if(!plan){
+      return res.status(400).json({status:false,message:"Licence not issued"})
+    }
+    res.status(200).json({status:true,message:"Licence issued successfully.",data})
+  }
+}
 
 
 exports.acquireLicence = async (req, res) => {
@@ -59,9 +68,7 @@ exports.acquireLicence = async (req, res) => {
               return res.status(400).json({ status: false, message: `${field} is required` });
           }
       }
-
       const { organization_id_FK, plan_id_FK, expiry_date, asigned_to } = req.body;
-
       // Get the max licence count for the plan
       const plan = await Licence.checkPlan(plan_id_FK);
 
