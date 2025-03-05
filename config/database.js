@@ -3,11 +3,12 @@ require("dotenv").config();
 
 // Create a MySQL connection pool
 const db = mysql.createPool({
-    host: "3.92.191.173",
-    user: "madhvi",
-    password: "Madhvi@1234#",
-    database: "superadminattendance"
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASS,
+    database: process.env.DB_NAME
 });
+
 
 // Use the promise-based API
 const promiseDb = db.promise();
