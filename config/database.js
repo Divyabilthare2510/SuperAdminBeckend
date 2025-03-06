@@ -3,10 +3,10 @@ require("dotenv").config();
 
 // Create a MySQL connection pool
 const db = mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME
+  host: 'mysql', // Use the service name from docker-compose
+  user: 'root',
+  password: 'tRonGlaThBUL',
+  database: 'attendancedb',
 });
 
 
