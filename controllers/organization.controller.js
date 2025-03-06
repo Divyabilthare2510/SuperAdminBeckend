@@ -4,7 +4,7 @@ const Organization=require('../models/organization.model')
 exports.getAllOrganization = async (req, res) => {
     try {
       const organization = await Organization.getAllOrganization();
-      res.status(200).json({ status: true, message: organization});
+      res.status(200).json({ status: true, message: organization,data:organization});
     } catch (err) {
       res.status(500).json({ message: err.message });
     }

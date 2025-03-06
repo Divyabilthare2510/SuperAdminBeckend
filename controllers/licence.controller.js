@@ -45,16 +45,20 @@ exports.createPlan = async (req, res) => {
   }
 };
 exports.issuePlan=async(req,res)=>{
-  const requireFields=["organization_id","plan_id","sub_total","tax"];
-  for(const field of requireFields){
-    if(!req.body[field]){
-      return res.status(400).json({status:false,message:`${field} is required`})
+  try{
+    const requireFields=["organization_id","plan_id","sub_total","tax","licence_count"];
+    for(const field of requireFields){
+      if(!req.body[field]){
+        return res.status(400).json({status:false,message:`${field} is required`})
+      }
+      const plan=await Licence.issuePlan(req.body);
+      if(!plan){
+        return res.status(400).json({status:false,message:"Licence not issued"})
+      }
+      res.status(200).json({status:true,message:"Licence issued successfully.",data:plan})
     }
-    const plan=await Licence.issuePlan(req.body);
-    if(!plan){
-      return res.status(400).json({status:false,message:"Licence not issued"})
-    }
-    res.status(200).json({status:true,message:"Licence issued successfully.",data})
+  }catch(error){
+    return res.status(500).json({status:false,message:error.message})
   }
 }
 
