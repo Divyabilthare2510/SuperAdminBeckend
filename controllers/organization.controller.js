@@ -10,6 +10,7 @@ exports.getAllOrganization = async (req, res) => {
     }
   };
   
+  
   exports.getOrganizationById = async (req, res) => {
     try {
       const organization = await Organization.getOrganizationById(req.params.organization_id_PK);
@@ -20,10 +21,72 @@ exports.getAllOrganization = async (req, res) => {
     }
   };
 
+
+  exports.updateOrganization = async (req, res) => {
+    try {
+        const { organization_name, address, GST, legal_name, PAN, office_address } = req.body;
+        const organization_id_PK = req.params.organization_id_PK;
+
+        // Fetch existing organization details
+        let existingOrg = await Organization.getOrganizationById(organization_id_PK);
+        if (!existingOrg) {
+            return res.status(404).json({ status: false, message: "Organization not found" });
+        }
+
+        // Check if organization name needs to be updated
+        if (organization_name===existingOrg.organization_name) {
+        
+                return res.status(400).json({ status: false, message: "Organization name cannot be changed or already exists." });
+            }
+        
+
+        // Ensure updated values exist (use existing data if not provided)
+        const updatedOrganizationData = {
+            organization_name:existingOrg.organization_name,
+            address: address || existingOrg.address,
+            GST: GST || existingOrg.GST,
+            legal_name: legal_name || existingOrg.legal_name,
+            PAN: PAN || existingOrg.PAN,
+            office_address: office_address || existingOrg.office_address
+        };
+
+        // Update organization in DB
+        const updatedRows = await Organization.updateOrganization(organization_id_PK, updatedOrganizationData);
+
+        if (!updatedRows) {
+            return res.status(404).json({ status: false, message: "Organization not updated" });
+        }
+
+        res.status(200).json({ status: true, message: "Organization updated successfully" });
+    } catch (err) {
+        res.status(500).json({ status: false, message: err.message });
+    }
+};
+
+
+
+exports.deleteOrganization = async (req, res) => {
+  try {
+    const { organization_id_PK } = req.params;
+    if (!organization_id_PK) {
+      return res.status(400).json({ status: false, message: "Organization ID is required" });
+    }
+
+    const isDeleted = await Organization.deleteOrganization(organization_id_PK);
+    if (!isDeleted) {
+      return res.status(400).json({ status: false, message: "Organization not found or already deleted" });
+    }
+
+    res.status(200).json({ status: true, message: "Organization deleted successfully" });
+
+  } catch (err) {
+    return res.status(500).json({ status: false, message: err.message });
+  }
+};
   exports.createOrganization=async(req,res)=>{
     try {
         const requiredFields = [
-          'organization_name','address','GST'
+          'organization_name','address','GST','legal_name','PAN','office_address'
         ];
         
         for (const field of requiredFields) {
@@ -33,7 +96,7 @@ exports.getAllOrganization = async (req, res) => {
         }
         const existingOrganization = await Organization.findOrganizationByName(req.body.organization_name);
         if (existingOrganization) {
-          return res.status(400).json({ status: false, message: 'This organization is already exists' });
+          return res.status(409).json({ status: false, message: 'This organization is already exists' });
         }
         const organizationId = await Organization.createOrganization(req.body);
         res.status(200).json({ status: true, message: 'Organization register successfully', id: organizationId });
@@ -43,25 +106,3 @@ exports.getAllOrganization = async (req, res) => {
   }
 
 
-
-  exports.updateOrganization = async (req, res) => {
-    try {
-        const updates = req.body;
-
-        if (updates.organization_name) {
-            const existingOrg = await Organization.findOrganizationByName(updates.organization_name);
-
-            if (existingOrg && existingOrg.organization_id_PK !== req.params.id) {
-                return res.status(400).json({ status: false, message: "Organization name cannot be changed or already exists." });
-            }
-        }
-
-        const updatedRows = await Organization.updateOrganization(req.params.id, updates);
-
-        if (!updatedRows) return res.status(404).json({ message: 'Organization not found' });
-
-        res.status(200).json({ status: true, message: "Organization updated successfully" });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-};

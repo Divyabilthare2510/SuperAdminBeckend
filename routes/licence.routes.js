@@ -3,12 +3,6 @@ const router = express.Router();
 
 const licenceController = require("../controllers/licence.controller");
 
-//GET User List
-
-
-router.get("/",  licenceController.getAllLicence); //view,no_access,manage
-// router.post("/",  licenceController.acquireLicence); //view,no_access,manage
-
 
 //plan APi
 router.get("/plan-list",licenceController.getPlanList)
@@ -19,5 +13,8 @@ router.post("/issue-plan",licenceController.issuePlan)
 router.post("/activate-plan/:plan_id",licenceController.activatePlan);
 router.post("/in-activate-plan/:plan_id",licenceController.inActivatePlan)
 
+
+//subscription plans
+router.get("/subscription-plans",  licenceController.getAllSubscription); 
 
 module.exports = router;

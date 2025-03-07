@@ -1,13 +1,16 @@
 const Licence = require('../models/licence.model');
 // Get all devices
-exports.getAllLicence = async (req, res) => {
+
+
+
+exports.getAllSubscription=async (req, res)=>{
   try {
-    const devices = await Licence.getAllLicence();
-    res.status(200).json({ status: true, message: "Licence list found successfully", data: devices });
-  } catch (err) {
-    res.status(500).json({ status: false, message: err.message });
+    const subscriptions = await Licence.getAllSubscriptions();
+   return  res.status(200).json({ status: true, message: "Licence list found successfully", data: subscriptions });
+  } catch(err){
+    return res.status(500).json({ status: false, message: err.message });
   }
-};
+}
 exports.getPlanList=async(req,res)=>{
 try{
   const plan=await Licence.getPlanList();
