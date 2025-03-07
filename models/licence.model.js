@@ -1,15 +1,18 @@
 const db = require('../config/database');
-
+const { v4: uuidv4 } = require("uuid");
 
 class Licence {
     // Get all devices
-    static async getAllDevices() {
-      const [rows] = await db.query('SELECT * FROM tbl_licence_details');
+    static async getAllLicence() {
+      const [rows] = await db.query(`SELECT l.* ,p.plan_name as plan_name,o.organization_name FROM tbl_licence_details as l 
+        left join tbl_plan p on l.plan_id_FK=p.plan_id_PK 
+        left join tbl_organization o on l.organization_id_FK=o.organization_id_PK 
+        `);
       return rows;
     }
 
 static async getPlanList(){
-const[rows]=await db.query('SELECT * FROM tbl_plan');
+const[rows]=await db.query('SELECT * FROM tbl_plan ORDER BY created_at DESC');
 return rows;
 
 }
@@ -38,14 +41,90 @@ static async getPlanByName(plan_name) {
   
 
 
-  static async issuePlan({organization_id,plan_id,sub_total,tax,licence_count}){
-console.log("organization_id,plan_id,sub_total,tax,licence_count",organization_id,plan_id,sub_total,tax,licence_count)
-const [result]=await db.query(`INSERT into tbl_subscription (organization_id_FK,plan_id_FK,sub_total_price,tax,licence_count) values (?,?,?,?,?)`,
-  [organization_id,plan_id,sub_total,tax,licence_count]
-);
-return result.affectedRows;
+//   static async issuePlan({organization_id,plan_id,sub_total,tax,licence_count,validity_in_days}){
+// console.log("organization_id,plan_id,sub_total,tax,licence_count",organization_id,plan_id,sub_total,tax,licence_count)
+// const [result]=await db.query(`INSERT into tbl_subscription (organization_id_FK,plan_id_FK,sub_total_price,tax,licence_count,validity_in_days) values (?,?,?,?,?,?)`,
+//   [organization_id,plan_id,sub_total,tax,licence_count,validity_in_days]
+// );
+// return result.affectedRows;
 
+//   }
+
+
+
+static async issuePlan({ organization_id, plan_id, sub_total, tax, licence_count, validity_in_days }) {
+    console.log("organization_id,plan_id,sub_total,tax,licence_count", organization_id, plan_id, sub_total, tax, licence_count);
+
+    const conn = await db.getConnection();
+    try {
+        await conn.beginTransaction();
+
+        // Insert into tbl_subscription
+        const [result] = await conn.query(
+            `INSERT INTO tbl_subscription (organization_id_FK, plan_id_FK, sub_total_price, tax, licence_count, validity_in_days) VALUES (?, ?, ?, ?, ?, ?)`,
+            [organization_id, plan_id, sub_total, tax, licence_count, validity_in_days]
+        );
+
+        if (result.affectedRows === 0) throw new Error("Subscription creation failed");
+
+        // Generate and insert licences
+        const activateDate = new Date();
+        const expiryDate = new Date();
+        expiryDate.setDate(activateDate.getDate() + validity_in_days);
+        
+        const insertLicences = [];
+        for (let i = 0; i < licence_count; i++) {
+          const licenceKey = uuidv4();
+            insertLicences.push([
+                organization_id,
+                plan_id,
+                activateDate,
+                expiryDate,
+                1,
+                null, 
+                licenceKey
+            ]);
+        }
+
+        await conn.query(
+            `INSERT INTO tbl_licence_details (organization_id_FK, plan_id_FK, activate_date, expiry_date, is_active, asigned_to, licence_key) VALUES ?`,
+            [insertLicences]
+        );
+
+        await conn.commit();
+        return result.affectedRows;
+    } catch (error) {
+        await conn.rollback();
+        console.error("Error issuing plan:", error);
+        throw error;
+    } finally {
+        conn.release();
+    }
+}
+
+
+  static async activatePlan(plan_id) {
+    console.log("plan_id:", plan_id);
+  
+    const [result] = await db.query(
+      `UPDATE tbl_plan SET is_active = 1 WHERE plan_id_PK = ?`,
+      [plan_id] // Use parameterized query to prevent SQL injection
+    );
+  
+    return result.affectedRows > 0; // Return true if any row was updated
   }
+
+  static async inActivatePlan(plan_id) {
+    console.log("plan_id:", plan_id);
+  
+    const [result] = await db.query(
+      `UPDATE tbl_plan SET is_active = 0 WHERE plan_id_PK = ?`,
+      [plan_id] // Use parameterized query to prevent SQL injection
+    );
+  
+    return result.affectedRows > 0; // Return true if any row was updated
+  }
+  
 //   static async checkLicenceAvailable(plan_id_FK) {
 //     const [result] = await db.query(
 //         `SELECT COUNT(*) AS active_count FROM tbl_licence_details WHERE plan_id_FK = ? AND is_active = 1`,

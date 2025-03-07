@@ -1,9 +1,8 @@
 const Licence = require('../models/licence.model');
-const { v4: uuidv4 } = require("uuid");
 // Get all devices
 exports.getAllLicence = async (req, res) => {
   try {
-    const devices = await Licence.getAllDevices();
+    const devices = await Licence.getAllLicence();
     res.status(200).json({ status: true, message: "Licence list found successfully", data: devices });
   } catch (err) {
     res.status(500).json({ status: false, message: err.message });
@@ -44,79 +43,61 @@ exports.createPlan = async (req, res) => {
       return res.status(500).json({ status: false, message: err.message });
   }
 };
-exports.issuePlan=async(req,res)=>{
-  try{
-    const requireFields=["organization_id","plan_id","sub_total","tax","licence_count"];
-    for(const field of requireFields){
-      if(!req.body[field]){
-        return res.status(400).json({status:false,message:`${field} is required`})
+exports.issuePlan = async (req, res) => {
+  try {
+    const requiredFields = ["organization_id", "plan_id", "sub_total", "tax", "licence_count","validity_in_days"];
+
+    // Check for missing fields
+    for (const field of requiredFields) {
+      if (!req.body[field]) {
+        return res.status(400).json({ status: false, message: `${field} is required` });
       }
-      const plan=await Licence.issuePlan(req.body);
-      if(!plan){
-        return res.status(400).json({status:false,message:"Licence not issued"})
-      }
-      res.status(200).json({status:true,message:"Licence issued successfully.",data:plan})
     }
-  }catch(error){
-    return res.status(500).json({status:false,message:error.message})
+
+    // Issue plan after validation
+    const plan = await Licence.issuePlan(req.body);
+    if (!plan) {
+      return res.status(400).json({ status: false, message: "Licence not issued" });
+    }
+
+    // Send response only once
+    return res.status(200).json({ status: true, message: "Licence issued successfully.", data: plan });
+
+  } catch (error) {
+    return res.status(500).json({ status: false, message: error.message });
+  }
+};
+
+
+exports.activatePlan=async(req,res)=>{
+  try{
+    const plan_id=req.params.plan_id;
+    const activate=await Licence.activatePlan(plan_id)
+
+    if(!activate){
+      return res.send(400).json({status:false,message:"plan not activate"})
+    }
+    return res.status(200).json({status:true,messsage:"plan activate successfully"})
+    
+  }
+  catch(err){
+    return res.status(500).json({status:false,message:err.message})
   }
 }
 
+exports.inActivatePlan=async(req,res)=>{
+  try{
+    const plan_id=req.params.plan_id;
+    const activate=await Licence.inActivatePlan(plan_id)
 
-exports.acquireLicence = async (req, res) => {
-  try {
-      const requiredFields = ["organization_id_FK", "plan_id_FK", "expiry_date", "asigned_to"];
-
-      for (const field of requiredFields) {
-          if (!req.body[field]) {
-              return res.status(400).json({ status: false, message: `${field} is required` });
-          }
-      }
-      const { organization_id_FK, plan_id_FK, expiry_date, asigned_to } = req.body;
-      // Get the max licence count for the plan
-      const plan = await Licence.checkPlan(plan_id_FK);
-
-      if (!plan || plan.length === 0) {
-          return res.status(400).json({ status: false, message: "Invalid plan ID" });
-      }
-
-      const licence_count = plan[0].licence_count; // Extract licence_count correctly
-
-      // Check active licences for this plan
-      const activeLicences = await Licence.checkLicenceAvailable(plan_id_FK);
-      const activeCount = activeLicences.active_count || 0; // Extract active_count safely
-
-      console.log(`Licence Limit: ${licence_count}, Active Licences: ${activeCount}`);
-
-      if (activeCount >= licence_count) {
-          return res.status(400).json({ 
-              status: false, 
-              message: `No active licences available for this plan. Limit: ${licence_count}, Used: ${activeCount}`
-          });
-      }
-
-      // Generate a new licence key
-      const licence_key = uuidv4();
-      const activate_date = new Date();
-
-      // Acquire the licence
-      const acquireLicence = await Licence.acquireLicence({
-          organization_id_FK,
-          plan_id_FK,
-          expiry_date,
-          asigned_to,
-          licence_key,
-          activate_date
-      });
-
-      if (!acquireLicence || acquireLicence.affectedRows === 0) {
-          return res.status(400).json({ status: false, message: "Licence not acquired for user" });
-      }
-
-      res.status(200).json({ status: true, message: "Licence acquired successfully" });
-
-  } catch (err) {
-      console.error("Error acquiring licence:", err);
-      res.status(500).json({ status: false, message: err.message });
+    if(!activate){
+      return res.send(400).json({status:false,message:"plan not in activate"})
+    }
+    return res.status(200).json({status:true,messsage:"plan in-activate successfully"})
+    
   }
-};
+  catch(err){
+    return res.status(500).json({status:false,message:err.message})
+  }
+}
+
