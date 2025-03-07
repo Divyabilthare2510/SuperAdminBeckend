@@ -40,6 +40,16 @@ static async getOrganizationById(organization_id_PK) {
   return rows[0]; // Return the first matching organization
 }
 
+// Get organization details by ID
+static async findOrganizationByName(organization_name) {
+  const [rows] = await db.query(
+    `SELECT * FROM tbl_organization WHERE organization_name = ?`, 
+    [organization_name]
+  );
+  return rows[0]; // Return the first matching organization
+}
+
+
 // Update organization details
 static async updateOrganization(organization_id_PK, updatedOrganizationData) {
   const query = `
