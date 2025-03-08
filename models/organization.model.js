@@ -2,7 +2,7 @@ const db = require('../config/database');
 
 class Organization{
     static async getAllOrganization() {
-        const [rows] = await db.query('SELECT * FROM tbl_organization');
+        const [rows] = await db.query('SELECT * FROM tbl_organization order by created_at DESC');
         return rows;
       }
 

@@ -8,7 +8,7 @@ class Licence {
     static async getAllLicence() {
       const [rows] = await db.query(`SELECT l.* ,p.plan_name as plan_name,o.organization_name FROM tbl_licence_details as l
         left join tbl_plan p on l.plan_id_FK=p.plan_id_PK 
-        left join tbl_organization o on l.organization_id_FK=o.organization_id_PK 
+        left join tbl_organization o on l.organization_id_FK=o.organization_id_PK order by created_at DESC
         `);
       return rows;
     }
@@ -16,7 +16,7 @@ class Licence {
     static async getAllSubscriptions() {
       const [rows] = await db.query(`SELECT s.* ,p.plan_name as plan_name,o.organization_name FROM tbl_subscription as s
         left join tbl_plan p on s.plan_id_FK=p.plan_id_PK 
-        left join tbl_organization o on s.organization_id_FK=o.organization_id_PK 
+        left join tbl_organization o on s.organization_id_FK=o.organization_id_PK order by created_at DESC
         `);
       return rows;
     }
