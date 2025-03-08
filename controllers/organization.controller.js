@@ -33,13 +33,7 @@ exports.getAllOrganization = async (req, res) => {
             return res.status(404).json({ status: false, message: "Organization not found" });
         }
 
-        // Check if organization name needs to be updated
-        if (organization_name===existingOrg.organization_name) {
-        
-                return res.status(400).json({ status: false, message: "Organization name cannot be changed or already exists." });
-            }
-        
-
+      
         // Ensure updated values exist (use existing data if not provided)
         const updatedOrganizationData = {
             organization_name:existingOrg.organization_name,
