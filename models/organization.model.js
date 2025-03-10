@@ -22,11 +22,11 @@ static async deleteOrganization(organization_id_PK) {
 
   return result.affectedRows > 0;
 }
-      static async createOrganization({organization_name,address,GST,legal_name,PAN,office_address,tenant_id}){
+      static async createOrganization({organization_name,address,GST,legal_name,PAN,office_address,tenant_id,workspace_id}){
         console.log("tenant_id",tenant_id)
-     const [result]= await db.query(`Insert into tbl_organization (organization_name,address,GST,legal_name,PAN,office_address,tenant_id) values (?,?,?,?,?,?,?)`,
+     const [result]= await db.query(`Insert into tbl_organization (organization_name,address,GST,legal_name,PAN,office_address,tenant_id,workspace_id) values (?,?,?,?,?,?,?,?)`,
    [
-    organization_name,address,GST,legal_name,PAN,office_address,tenant_id
+    organization_name,address,GST,legal_name,PAN,office_address,tenant_id,workspace_id
  ]
 );
 return result.insertId;
