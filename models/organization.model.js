@@ -22,10 +22,11 @@ static async deleteOrganization(organization_id_PK) {
 
   return result.affectedRows > 0;
 }
-      static async createOrganization({organization_name,address,GST,legal_name,PAN,office_address}){
-     const [result]= await db.query(`Insert into tbl_organization (organization_name,address,GST,legal_name,PAN,office_address) values (?,?,?,?,?,?)`,
+      static async createOrganization({organization_name,address,GST,legal_name,PAN,office_address,tenant_id}){
+        console.log("tenant_id",tenant_id)
+     const [result]= await db.query(`Insert into tbl_organization (organization_name,address,GST,legal_name,PAN,office_address,tenant_id) values (?,?,?,?,?,?,?)`,
    [
-    organization_name,address,GST,legal_name,PAN,office_address
+    organization_name,address,GST,legal_name,PAN,office_address,tenant_id
  ]
 );
 return result.insertId;
@@ -49,6 +50,11 @@ static async findOrganizationByName(organization_name) {
   return rows[0]; // Return the first matching organization
 }
 
+static async IsTenantUnique(tenant_id){
+  const [result]=await db.query(`select *  from tbl_organization where tenant_id =${tenant_id}`);
+
+  return result.affectedRows>0;
+}
 
 // Update organization details
 static async updateOrganization(organization_id_PK, updatedOrganizationData) {

@@ -10,7 +10,39 @@ exports.getAllOrganization = async (req, res) => {
     }
   };
   
-  
+  exports.createOrganization=async(req,res)=>{
+    try {
+
+
+        const requiredFields = [
+          'organization_name','address','GST','legal_name','PAN','office_address','workspace_id',"tenant_id"
+        ];
+     
+          if (!req.body.organization_name &&!req.body.address ) {
+            return res.status(400).json({ status: false, message: `Organization name and address is required` });
+          }
+
+          const unique_tenant_id= Math.floor(Math.random() * (999999999999 - 100000000000 + 1)) + 100000000000;
+
+          const IsTenantUnique=await Organization.IsTenantUnique(unique_tenant_id);
+          console.log("IsTenantUnique",IsTenantUnique)
+          if(IsTenantUnique){
+
+            return res.status(409).json({status:false,message:"Tenant id must be unique."})
+          }
+         req.body.tenant_id=unique_tenant_id;
+        const existingOrganization = await Organization.findOrganizationByName(req.body.organization_name);
+        if (existingOrganization) {
+          return res.status(409).json({ status: false, message: 'This organization is already exists' });
+        }
+        const organizationId = await Organization.createOrganization(req.body);
+        res.status(200).json({ status: true, message: 'Organization register successfully', id: organizationId });
+      } catch (err) {
+        res.status(500).json({ status: false, message: err.message });
+      }
+  }
+
+
   exports.getOrganizationById = async (req, res) => {
     try {
       const organization = await Organization.getOrganizationById(req.params.organization_id_PK);
@@ -77,26 +109,6 @@ exports.deleteOrganization = async (req, res) => {
     return res.status(500).json({ status: false, message: err.message });
   }
 };
-  exports.createOrganization=async(req,res)=>{
-    try {
-        const requiredFields = [
-          'organization_name','address','GST','legal_name','PAN','office_address'
-        ];
-        
-        for (const field of requiredFields) {
-          if (!req.body[field]) {
-            return res.status(400).json({ status: false, message: `${field} is required` });
-          }
-        }
-        const existingOrganization = await Organization.findOrganizationByName(req.body.organization_name);
-        if (existingOrganization) {
-          return res.status(409).json({ status: false, message: 'This organization is already exists' });
-        }
-        const organizationId = await Organization.createOrganization(req.body);
-        res.status(200).json({ status: true, message: 'Organization register successfully', id: organizationId });
-      } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
-      }
-  }
+
 
 

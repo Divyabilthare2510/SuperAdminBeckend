@@ -15,6 +15,18 @@ exports.getLicenceList=async (req, res)=>{
     return res.status(500).json({ status: false, message: err.message });
   }
 }
+exports.createLicence=async(req,res)=>{
+  try{
+      const{organization_id_FK,plan_id_FK,activate_date,expiry_date,licence_key}=req.body;
+
+
+
+
+  }catch(err){
+    return res.status(500).json({status:false,message:err.message})
+  }
+}
+
 exports.getAllSubscription=async (req, res)=>{
   try {
     const subscriptions = await Licence.getAllSubscriptions();
