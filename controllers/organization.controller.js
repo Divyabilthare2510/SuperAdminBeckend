@@ -18,7 +18,7 @@ exports.getAllOrganization = async (req, res) => {
           'organization_name','address','GST','legal_name','PAN','office_address','workspace_id',"tenant_id"
         ];
      
-          if (!req.body.organization_name &&!req.body.address ) {
+          if (!req.body.organization_name ||!req.body.address ) {
             return res.status(400).json({ status: false, message: `Organization name and address is required` });
           }
 
