@@ -67,16 +67,16 @@ class User {
   static async createEmployee({
     
     first_name, last_name,password,email,
-    role, 
+    role,mobile_number,
   }) {
     const [result] = await db.query(
       `INSERT INTO tbl_user (
         first_name, last_name,password,email,
-    role
-      ) VALUES (?, ?, ?, ?, ?)`,
+    role,mobile_number,
+      ) VALUES (?, ?, ?, ?, ?,?)`,
       [
         first_name, last_name,password,email,
-    role
+    role,mobile_number
       ]
     );
     return result.insertId;

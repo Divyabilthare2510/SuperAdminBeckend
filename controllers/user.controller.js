@@ -45,6 +45,7 @@ exports.addUsers = async (req, res) => {
     const requiredFields = [
       "first_name",
       "last_name",
+      "mobile_number",
       "email",
       "role"
     ];
