@@ -40,12 +40,11 @@ exports.getUserById = async (req, res) => {
   }
 };
 
-exports.createEmployee = async (req, res) => {
+exports.addUsers = async (req, res) => {
   try {
     const requiredFields = [
       "first_name",
       "last_name",
-      "password",
       "email",
       "role"
     ];
@@ -58,14 +57,19 @@ exports.createEmployee = async (req, res) => {
       }
     }
 
-    const existingUser = await User.findUserByEmail(req.body.email);
-    if (existingUser) {
-      return res
-        .status(400)
-        .json({ status: false, message: "Email already exists" });
-    }
-
-    const hashedPassword = await bcrypt.hash(req.body.password, 10);
+    function generateRandomPassword(length = 8) {
+      const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      let password = '';
+      for (let i = 0; i < length; i++) {
+          password += characters.charAt(Math.floor(Math.random() * characters.length));
+      }
+      return password;
+  }
+  
+  const randomPassword = generateRandomPassword();
+  console.log("Generated Password:", randomPassword);
+    // Hash the random password
+    const hashedPassword = await bcrypt.hash(randomPassword, 10);
     req.body.password = hashedPassword;
 
     const userId = await User.createEmployee(req.body);
@@ -76,6 +80,12 @@ exports.createEmployee = async (req, res) => {
       { expiresIn: "1h" }
     );
     console.log("token", token);
+    // Send email to user
+    await sendUserCredentialsEmail(
+      req.body.email,
+      req.body.first_name,
+      randomPassword
+    );
 
     res
       .status(201)
@@ -91,6 +101,38 @@ exports.createEmployee = async (req, res) => {
 };
 
 
+
+// Function to send email
+const sendUserCredentialsEmail = async (userEmail, userName, password) => {
+  try {
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
+      requireTLS: true,
+      auth: {
+        user: "serialcoder90@gmail.com",
+        pass: "kojz escm eaxw chod",
+      },
+    });
+    const mailOptions = {
+      from: "serialcoder90@gmail.com",
+      to: userEmail,
+      subject: "User credentials mail from Inurum Technologies",
+      html: `<p>Hello <b>${userName}</b>,</p>
+             <p>Your account has been created successfully. Here are your login details:</p>
+             <p><b>Email:</b> ${userEmail}</p>
+             <p><b>Password:</b> ${password}</p>
+             <p><b>Login Link:</b> <a href="https://attendance.inurum.com/login" style="color: blue; text-decoration: underline;">Click here to login</a></p>
+             <p>Thank you for joining us!</p>`,
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log("Email sent successfully to", userEmail);
+  } catch (error) {
+    console.error("Error sending email:", error);
+  }
+};
 
 
 exports.login = async (req, res) => {

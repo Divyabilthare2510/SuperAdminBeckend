@@ -11,7 +11,7 @@ router.get("/",  userController.getAllUsers); //view,no_access,manage
 router.get("/:user_id_PK",  userController.getUserById);
 
 // router.post("/",authenticateUser, checkModulePermission("employees","manage"),  userController.createEmployee);
-router.post("/",  userController.createEmployee);
+router.post("/",  userController.addUsers);
 
 router.patch('/:id', userController.updateUser);
 
