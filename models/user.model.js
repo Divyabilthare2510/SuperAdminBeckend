@@ -16,18 +16,8 @@ class User {
     const [rows] = await db.query(
       `
       SELECT 
-        u.*, 
-        d.device_name, 
-        d.model_no, 
-        o.organization_name, 
-        des.designation_name,
-        dep.department_name
-      FROM tbl_user u
-      LEFT JOIN tbl_devices d ON u.devices_id_FK = d.devices_id_PK
-      LEFT JOIN tbl_organization o ON u.organization_id_FK = o.organization_id_PK
-      LEFT JOIN tbl_designation des ON u.designation_id_FK = des.designation_id_PK
-      LEFT JOIN tbl_department dep ON u.department_id_FK = dep.department_id_PK
-      WHERE u.user_id_PK = ?
+       * from tbl_user
+      WHERE user_id_PK = ?
       `,
       [user_id_PK]
     );
