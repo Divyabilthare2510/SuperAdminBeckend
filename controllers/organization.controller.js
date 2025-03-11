@@ -14,12 +14,10 @@ exports.getAllOrganization = async (req, res) => {
     try {
 
 
-        const requiredFields = [
-          'organization_name','address','GST','legal_name','PAN','office_address','workspace_id',"tenant_id"
-        ];
+        const {organization_name,address,GST,legal_name,PAN,office_address,workspace_id,tenant_id}=req.body;
      
-          if (!req.body.organization_name ||!req.body.address ) {
-            return res.status(400).json({ status: false, message: `Organization name and address is required` });
+          if (!req.body.organization_name ||!req.body.address ||!req.body.workspace_id ) {
+            return res.status(400).json({ status: false, message: `Organization name, workspace id and address is required` });
           }
 
           const unique_tenant_id= Math.floor(Math.random() * (999999999999 - 100000000000 + 1)) + 100000000000;
