@@ -57,7 +57,10 @@ exports.addUsers = async (req, res) => {
           .json({ status: false, message: `${field} is required` });
       }
     }
-
+    const isUserExist = await User.findUserByEmail(req.body.email);
+    if (isUserExist) {
+      return res.status(409).json({ status: false, message: 'This user is already exists.Email must be unique.' });
+    }
     function generateRandomPassword(length = 8) {
       const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
       let password = '';

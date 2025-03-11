@@ -32,6 +32,8 @@ static async deleteOrganization(organization_id_PK) {
 return result.insertId;
 }
 
+
+
 // Get organization details by ID
 static async getOrganizationById(organization_id_PK) {
   const [rows] = await db.query(
