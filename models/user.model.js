@@ -142,7 +142,14 @@ WHERE up.user_id_FK = ?;`;
   }
 
 
-
+  static async deleteUser(user_id) {
+    const [result] = await db.query(
+      'DELETE FROM tbl_user WHERE user_id_PK= ?',
+      [user_id]
+    );
+  
+    return result.affectedRows > 0;
+  }
 
   static async getUsersWithBirthdayToday(id) {
     console.log('fddgfgfh')

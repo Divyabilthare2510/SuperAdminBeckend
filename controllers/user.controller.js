@@ -248,6 +248,25 @@ exports.updateUser = async (req, res) => {
 
 
 
+exports.deleteUser = async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    if (!user_id) {
+      return res.status(400).json({ status: false, message: "User ID is required" });
+    }
+
+    const isDeleted = await User.deleteUser(user_id);
+    if (!isDeleted) {
+      return res.status(400).json({ status: false, message: "User not found or already deleted" });
+    }
+
+    res.status(200).json({ status: true, message: "User deleted successfully" });
+
+  } catch (err) {
+    return res.status(500).json({ status: false, message: err.message });
+  }
+};
+
 
 
 

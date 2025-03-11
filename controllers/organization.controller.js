@@ -45,7 +45,7 @@ exports.getAllOrganization = async (req, res) => {
     try {
       const organization = await Organization.getOrganizationById(req.params.organization_id_PK);
       if (!organization) return res.status(404).json({ message: 'Organization not found' });
-      res.status(200).json({ status: true, message: organization});
+      res.status(200).json({ status: true, data: organization});
     } catch (err) {
       res.status(500).json({ message: err.message });
     }

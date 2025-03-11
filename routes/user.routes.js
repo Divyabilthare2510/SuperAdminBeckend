@@ -15,6 +15,7 @@ router.post("/",  userController.addUsers);
 
 router.patch('/:id', userController.updateUser);
 
+router.delete('/:user_id',userController.deleteUser);
 
 //editUserProfileRoute
 
