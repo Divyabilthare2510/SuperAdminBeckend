@@ -157,7 +157,7 @@ static async checkLicenceAvailable(organization_id) {
 // Get the first available active licence
 static async getAvailableLicence(organization_id) {
   const [result] = await db.query(
-      `SELECT licence_key 
+      `SELECT licence_key ,expiry_date
        FROM tbl_licence_details 
        WHERE organization_id_FK = ? AND is_active = 1 
        LIMIT 1`,
