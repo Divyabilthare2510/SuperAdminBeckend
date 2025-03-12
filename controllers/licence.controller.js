@@ -129,35 +129,59 @@ exports.inActivatePlan=async(req,res)=>{
 }
 
 
+
 exports.acquireLicence = async (req, res) => {
   try {
-      const { plan_id } = req.params;
-      const { user_id } = req.body;
+      const { tenant_id_organization } = req.params;
+     
 
-      if (!user_id) {
-          return res.status(400).json({ status: false, message: "User ID is required." });
+   
+      const getOrgByTenantId=await Licence.GetOrgByTenantId(tenant_id_organization)
+      const organization_id=getOrgByTenantId[0].organization_id_PK
+      if(!getOrgByTenantId){
+        return res.status(400).json({staus:false,message:"Invalid tenant Id or There is no origanization exist for this tenant id."})
       }
 
-      const isLicenceAvailable = await Licence.checkLicenceAvailable(plan_id);
+      const isLicenceAvailable = await Licence.checkLicenceAvailable(organization_id);
 
       if (isLicenceAvailable.active_licence_count === 0) {
           return res.status(404).json({ status: false, message: "No active licences available." });
       }
-
-      const availableLicence = await Licence.getAvailableLicence(plan_id);
+      const availableLicence = await Licence.getAvailableLicence(organization_id);
 
       if (!availableLicence) {
-          return res.status(404).json({ status: false, message: "No active licences found." });
+          return res.status(404).json({ status: false, message: "No active licences found for this organization." });
       }
+      return res.status(200).json({
+          status: true,
+          message: "Licence acquired successfully",
+          data: availableLicence
+      });
 
-      const isUpdated = await Licence.assignLicenceToUser(availableLicence.licence_key, user_id);
+  } catch (err) {
+      console.error(err);
+      return res.status(500).json({ status: false, message: "Internal server error" });
+  }
+};
+
+
+
+exports.issueLicence = async (req, res) => {
+  try {
+    
+      const { user_id,user_name,email,licence_key } = req.body;
+
+      if (!user_id ||!user_name||!email||!licence_key) {
+          return res.status(400).json({ status: false, message: "User is,name and email is required." });
+      }
+      const isUpdated = await Licence.assignLicenceToUser(user_id,user_name,email,licence_key);
 
       if (!isUpdated) {
           return res.status(500).json({ status: false, message: "Failed to assign the licence." });
       }
 
       // Fetch the updated licence details
-      const assignedLicence = await Licence.getAssignedLicenceDetails(availableLicence.licence_key);
+      const assignedLicence = await Licence.getAssignedLicenceDetails(licence_key);
 
       if (!assignedLicence) {
           return res.status(404).json({ status: false, message: "Failed to retrieve assigned licence details." });
@@ -174,4 +198,3 @@ exports.acquireLicence = async (req, res) => {
       return res.status(500).json({ status: false, message: "Internal server error" });
   }
 };
-

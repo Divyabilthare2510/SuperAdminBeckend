@@ -135,13 +135,19 @@ static async issuePlan({ organization_id, plan_id, sub_total, tax, licence_count
     return result.affectedRows > 0; // Return true if any row was updated
   }
   
+
+  static async GetOrgByTenantId(tenant_id_organization){
+    const  [result]=await db.query(`select * from tbl_organization where tenant_id=${tenant_id_organization}`)
+   console.log("GetOrgByTenantId",result)
+    return result;
+  }
 // Check if active licence is available
-static async checkLicenceAvailable(plan_id_FK) {
+static async checkLicenceAvailable(organization_id) {
   const [result] = await db.query(
       `SELECT COUNT(*) AS active_licence_count 
        FROM tbl_licence_details 
-       WHERE plan_id_FK = ? AND is_active = 1`,
-      [plan_id_FK]
+       WHERE organization_id_FK = ? AND is_active = 1`,
+      [organization_id]
   );
 
   console.log("checkLicenceAvailable",result)
@@ -149,26 +155,28 @@ static async checkLicenceAvailable(plan_id_FK) {
 }
 
 // Get the first available active licence
-static async getAvailableLicence(plan_id_FK) {
+static async getAvailableLicence(organization_id) {
   const [result] = await db.query(
       `SELECT licence_key 
        FROM tbl_licence_details 
-       WHERE plan_id_FK = ? AND is_active = 1 
+       WHERE organization_id_FK = ? AND is_active = 1 
        LIMIT 1`,
-      [plan_id_FK]
+      [organization_id]
   );
   return result.length ? result[0] : null;
 }
 
 // Assign the available licence to a user
-static async assignLicenceToUser(licence_key, user_id) {
+static async assignLicenceToUser(user_id,user_name,email,licence_key) {
   const [result] = await db.query(
       `UPDATE tbl_licence_details 
        SET is_active = 0, 
-           assigned_to = ?, 
+           assigned_to_user_id = ?, 
+           assigned_to_user_name = ?,
+           assigned_to_user_email = ?,
            acquire_date = CURDATE() 
        WHERE licence_key = ?`,
-      [user_id, licence_key]
+      [user_id,user_name,email,licence_key]
   );
 
   return result.affectedRows > 0;

@@ -6,8 +6,8 @@ const licenceController = require("../controllers/licence.controller");
 
 //licence routes
 router.get('/',licenceController.getLicenceList)
-router.get('/acquire-licence/:plan_id',licenceController.acquireLicence)
-router.post('/issue-licence')
+router.get('/acquire-licence/:tenant_id_organization',licenceController.acquireLicence)
+router.post('/issue-licence',licenceController.issueLicence)
 
 //plan APi
 router.get("/plan-list",licenceController.getPlanList)
