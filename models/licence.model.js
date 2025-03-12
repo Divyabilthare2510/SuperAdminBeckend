@@ -135,26 +135,53 @@ static async issuePlan({ organization_id, plan_id, sub_total, tax, licence_count
     return result.affectedRows > 0; // Return true if any row was updated
   }
   
-//   static async checkLicenceAvailable(plan_id_FK) {
-//     const [result] = await db.query(
-//         `SELECT COUNT(*) AS active_count FROM tbl_licence_details WHERE plan_id_FK = ? AND is_active = 1`,
-//         [plan_id_FK]
-//     );
-//     return result.length ? result[0] : { active_count: 0 };
-// }
+// Check if active licence is available
+static async checkLicenceAvailable(plan_id_FK) {
+  const [result] = await db.query(
+      `SELECT COUNT(*) AS active_licence_count 
+       FROM tbl_licence_details 
+       WHERE plan_id_FK = ? AND is_active = 1`,
+      [plan_id_FK]
+  );
 
-//     static async acquireLicence({ organization_id_FK, plan_id_FK, expiry_date, asigned_to, licence_key, activate_date }) {
-//       try {
-//         const [result] = await db.query(
-//           `INSERT INTO tbl_licence_details (organization_id_FK, plan_id_FK, expiry_date, asigned_to, licence_key, activate_date, is_active) 
-//            VALUES (?, ?, ?, ?, ?, ?, 1)`,
-//           [organization_id_FK, plan_id_FK, expiry_date, asigned_to, licence_key, activate_date]
-//         );
-//         return result;
-//       } catch (error) {
-//         console.error("Database error:", error);
-//         throw new Error("Failed to acquire licence");
-//       }
-//     }
+  console.log("checkLicenceAvailable",result)
+  return result.length ? result[0] : { active_count: 0 };
+}
+
+// Get the first available active licence
+static async getAvailableLicence(plan_id_FK) {
+  const [result] = await db.query(
+      `SELECT licence_key 
+       FROM tbl_licence_details 
+       WHERE plan_id_FK = ? AND is_active = 1 
+       LIMIT 1`,
+      [plan_id_FK]
+  );
+  return result.length ? result[0] : null;
+}
+
+// Assign the available licence to a user
+static async assignLicenceToUser(licence_key, user_id) {
+  const [result] = await db.query(
+      `UPDATE tbl_licence_details 
+       SET is_active = 0, 
+           assigned_to = ?, 
+           acquire_date = CURDATE() 
+       WHERE licence_key = ?`,
+      [user_id, licence_key]
+  );
+
+  return result.affectedRows > 0;
+}
+// Fetch the full row details of the assigned licence
+static async getAssignedLicenceDetails(licence_key) {
+  const [result] = await db.query(
+      `SELECT * 
+       FROM tbl_licence_details 
+       WHERE licence_key = ?`,
+      [licence_key]
+  );
+  return result.length ? result[0] : null;
+}
 }
 module.exports = Licence

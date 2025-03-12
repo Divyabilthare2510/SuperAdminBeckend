@@ -3,7 +3,11 @@ const router = express.Router();
 
 const licenceController = require("../controllers/licence.controller");
 
+
+//licence routes
 router.get('/',licenceController.getLicenceList)
+router.get('/acquire-licence/:plan_id',licenceController.acquireLicence)
+router.post('/issue-licence')
 
 //plan APi
 router.get("/plan-list",licenceController.getPlanList)
