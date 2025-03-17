@@ -97,7 +97,7 @@ static async issuePlan({ organization_id, plan_id, sub_total, tax, licence_count
         }
 
         await conn.query(
-            `INSERT INTO tbl_licence_details (organization_id_FK, plan_id_FK, activate_date, expiry_date, is_active, asigned_to, licence_key) VALUES ?`,
+            `INSERT INTO tbl_licence_details (organization_id_FK, plan_id_FK, activate_date, expiry_date, is_active, assigned_to_user_id, licence_key) VALUES ?`,
             [insertLicences]
         );
 
