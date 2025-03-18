@@ -142,7 +142,8 @@ const sendUserCredentialsEmail = async (userEmail, userName, password) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
+console.log("email",req.body.email)
+console.log("password",req.body.password)
     if (!email || !password) {
       return res
         .status(400)

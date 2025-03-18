@@ -107,14 +107,11 @@ static async updateUserData(user_id,updatedMobileNumber, updatedCountryCode,upda
 
   // Fetch user details 
   static async getUserByEmail(email) {
-    const query = `SELECT user_id_PK, first_name, last_name, email, password, role FROM tbl_user WHERE email = ?`;
-    const [rows] = await db.execute(query, [email]);
+    const [result] =await db.query(`SELECT * FROM tbl_user WHERE email = '${email}'`);
+   
+console.log("result[0]",result[0]);
 
-    if (rows.length === 0) {
-      return null;
-    }
-
-    return rows[0];
+    return result[0];
   }
 
 
