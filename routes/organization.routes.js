@@ -1,12 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const organizationController = require("../controllers/organization.controller");
+const { authenticateUser} = require("../middlewares/authMiddleware");
 
 
-router.get("/", organizationController.getAllOrganization);
-router.get("/:organization_id_PK", organizationController.getOrganizationById);
-router.post('/',organizationController.createOrganization);
-router.patch('/:organization_id_PK',organizationController.updateOrganization);
-router.delete('/:organization_id_PK',organizationController.deleteOrganization);
+router.get("/",authenticateUser, organizationController.getAllOrganization);
+router.get("/:organization_id_PK",authenticateUser, organizationController.getOrganizationById);
+router.post('/',authenticateUser,organizationController.createOrganization);
+router.patch('/:organization_id_PK',authenticateUser,organizationController.updateOrganization);
+router.delete('/:organization_id_PK',authenticateUser,organizationController.deleteOrganization);
 
 module.exports = router;
