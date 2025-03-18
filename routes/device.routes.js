@@ -10,10 +10,10 @@ const { authenticateUser, authorizeRoles,checkModulePermission } = require("../m
 // router.delete('/:id',authenticateUser, checkModulePermission("device","manage"), deviceController.deleteDevice);
 
 
-router.get('/', deviceController.getAllDevices);
-router.get('/:id', deviceController.getDeviceById);
-router.post('/',deviceController.createDevice);
-router.patch('/:id', deviceController.updateDevice);
-router.delete('/:id', deviceController.deleteDevice);
+router.get('/',authenticateUser, deviceController.getAllDevices);
+router.get('/:id',authenticateUser, deviceController.getDeviceById);
+router.post('/',authenticateUser,deviceController.createDevice);
+router.patch('/:id',authenticateUser, deviceController.updateDevice);
+router.delete('/:id',authenticateUser, deviceController.deleteDevice);
 
 module.exports = router;
