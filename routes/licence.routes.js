@@ -7,8 +7,8 @@ const { authenticateUser} = require("../middlewares/authMiddleware");
 
 //licence routes
 router.get('/',authenticateUser,licenceController.getLicenceList)
-router.get('/acquire-licence/:tenant_id_organization',authenticateUser,licenceController.acquireLicence)
-router.post('/issue-licence',authenticateUser,licenceController.issueLicence)
+router.get('/acquire-licence/:tenant_id_organization',licenceController.acquireLicence)
+router.post('/issue-licence',licenceController.issueLicence)
 
 //plan APi
 router.get("/plan-list",authenticateUser,licenceController.getPlanList)
