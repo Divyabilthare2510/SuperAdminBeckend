@@ -108,5 +108,21 @@ exports.deleteOrganization = async (req, res) => {
   }
 };
 
+exports.getTenantId=async(req,res)=>{
+  try{
+    const workspaceId=req.body.workspaceId;
 
+  const getTenantId=await Organization.getTenantId(workspaceId)
+
+  console.log('getTenantId',getTenantId)
+  if (!getTenantId) {
+    return res.status(400).json({ status: false, message: "For this workspace Id there is no organization exist" });
+  }
+
+  res.status(200).json({ status: true, message: "Tenant id fetched successfully" ,data:getTenantId});
+
+} catch (err) {
+  return res.status(500).json({ status: false, message: err.message });
+}
+}
 

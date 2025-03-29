@@ -273,6 +273,10 @@ exports.deleteUser = async (req, res) => {
 
 
 
+exports.pivotLogin=async(req,res)=>{
 
+const password =  await bcrypt.hash("Ixora123#", 10);
+
+}
 
 

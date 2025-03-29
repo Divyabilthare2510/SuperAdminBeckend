@@ -58,6 +58,14 @@ static async IsTenantUnique(tenant_id){
   return result.affectedRows>0;
 }
 
+
+static async getTenantId(workspaceId){
+  const [result]=await db.query(`select tenant_id from tbl_organization where workspace_id ='${workspaceId}'`);
+  console.log("result",result[0]);
+  return result[0];
+}
+
+
 // Update organization details
 static async updateOrganization(organization_id_PK, updatedOrganizationData) {
   const query = `
