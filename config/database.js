@@ -5,7 +5,7 @@ require("dotenv").config();
 const db = mysql.createPool({
     host: '139.59.82.235', // Use the service name from docker-compose
     user: 'phpmyadmin',
-    password: 'my-new-password',
+    password: 'my-new-passwor',
     database: 'managedb',
   });
 
